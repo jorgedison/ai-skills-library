@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDeTRUST — Skills Catalog</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #6c63ff;
+      --accent2: #4ecdc4;
+      --text: #e8eaf6;
+      --text-muted: #7b82b4;
+      --arch: #7c3aed;
+      --dba: #0891b2;
+      --dev: #059669;
+      --ops: #d97706;
+      --sec: #dc2626;
+      --qa:  #db2777;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #12142080 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .total-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .total-badge strong { color: var(--accent); }
+
+    /* ── Layout ── */
+    .container { max-width: 1400px; margin: 0 auto; padding: 32px; }
+
+    /* ── Search & Filters ── */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; }
+    .search-wrap svg {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+    input[type="search"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px 10px 42px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input[type="search"]:focus { border-color: var(--accent); }
+    input[type="search"]::placeholder { color: var(--text-muted); }
+
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active { color: #fff; border-color: transparent; }
+    .pill[data-cat="all"].active  { background: var(--accent); }
+    .pill[data-cat="arch"].active { background: var(--arch); }
+    .pill[data-cat="dba"].active  { background: var(--dba); }
+    .pill[data-cat="dev"].active  { background: var(--dev); }
+    .pill[data-cat="ops"].active  { background: var(--ops); }
+    .pill[data-cat="sec"].active  { background: var(--sec); }
+    .pill[data-cat="qa"].active   { background: var(--qa); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-arch { background: var(--arch); }
+    .dot-dba  { background: var(--dba); }
+    .dot-dev  { background: var(--dev); }
+    .dot-ops  { background: var(--ops); }
+    .dot-sec  { background: var(--sec); }
+    .dot-qa   { background: var(--qa); }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .stat-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 10px;
+      flex: 1; min-width: 120px;
+    }
+    .stat-num { font-size: 22px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-item.arch .stat-num { color: var(--arch); }
+    .stat-item.dba  .stat-num { color: var(--dba); }
+    .stat-item.dev  .stat-num { color: var(--dev); }
+    .stat-item.ops  .stat-num { color: var(--ops); }
+    .stat-item.sec  .stat-num { color: var(--sec); }
+    .stat-item.qa   .stat-num { color: var(--qa); }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      border-radius: 12px 0 0 12px;
+    }
+    .card[data-cat="arch"]::before { background: var(--arch); }
+    .card[data-cat="dba"]::before  { background: var(--dba); }
+    .card[data-cat="dev"]::before  { background: var(--dev); }
+    .card[data-cat="ops"]::before  { background: var(--ops); }
+    .card[data-cat="sec"]::before  { background: var(--sec); }
+    .card[data-cat="qa"]::before   { background: var(--qa); }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(108,99,255,.15);
+    }
+
+    .card-header { display: flex; align-items: flex-start; gap: 10px; }
+    .card-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .card[data-cat="arch"] .card-icon { background: rgba(124,58,237,.2); }
+    .card[data-cat="dba"]  .card-icon { background: rgba(8,145,178,.2); }
+    .card[data-cat="dev"]  .card-icon { background: rgba(5,150,105,.2); }
+    .card[data-cat="ops"]  .card-icon { background: rgba(217,119,6,.2); }
+    .card[data-cat="sec"]  .card-icon { background: rgba(220,38,38,.2); }
+    .card[data-cat="qa"]   .card-icon { background: rgba(219,39,119,.2); }
+
+    .card-name { font-size: 13px; font-weight: 600; font-family: monospace; color: var(--accent2); }
+    .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .card-hint {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-muted);
+    }
+    .card-hint strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+
+    .copy-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .2s;
+      width: fit-content;
+      margin-top: auto;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--dev); color: var(--dev); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 90%; max-width: 560px;
+      padding: 28px;
+      display: flex; flex-direction: column; gap: 20px;
+      animation: slideUp .2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header { display: flex; align-items: center; gap: 12px; }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-name { font-size: 13px; font-family: monospace; color: var(--accent2); margin-top: 2px; }
+    .modal-close {
+      margin-left: auto;
+      background: none; border: none;
+      color: var(--text-muted); cursor: pointer;
+      font-size: 20px; line-height: 1;
+      padding: 4px;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .modal label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 6px; }
+    .modal textarea, .modal input[type="text"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: monospace;
+      outline: none;
+      resize: vertical;
+      transition: border-color .2s;
+    }
+    .modal textarea { min-height: 80px; }
+    .modal textarea:focus, .modal input[type="text"]:focus { border-color: var(--accent); }
+
+    .modal-command {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--accent2);
+      word-break: break-all;
+    }
+    .modal-command span { color: var(--text-muted); }
+
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      border: none; border-radius: 8px;
+      padding: 10px;
+      color: #fff; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity .2s;
+    }
+    .btn-primary:hover { opacity: .85; }
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 18px;
+      color: var(--text-muted); font-size: 14px;
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+
+    /* ── Empty ── */
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px;
+      color: var(--text-muted);
+    }
+    .empty svg { opacity: .3; margin-bottom: 16px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--dev);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .3s;
+      pointer-events: none;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Phase guide ── */
+    .phase-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .phase-guide h3 { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: .5px; }
+    .phases { display: flex; gap: 0; overflow-x: auto; }
+    .phase {
+      display: flex; align-items: center; gap: 0;
+      flex-shrink: 0;
+    }
+    .phase-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .phase-box strong { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+    .phase-arrow { color: var(--border); font-size: 18px; padding: 0 6px; }
+
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      header { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .stats-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">IDeTRUST® <span>Skills</span></div>
+    <div class="subtitle">VRS 2.0 — AI-Powered Engineering Catalog</div>
+  </div>
+  <div class="header-right">
+    <span class="total-badge"><strong id="visibleCount">87</strong> skills</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Phase Guide -->
+  <div class="phase-guide">
+    <h3>Flujo SDLC recomendado</h3>
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-box"><strong>Pre-Sprint</strong>arch · sec · dba</div>
+        <span class="phase-arrow">→</span>
+      </div>
+      <div class="phase">
+        <div class="phase-box"><strong>Desarrollo</strong>dev · dba</div>
+        <span class="phase-arrow">→</span>
+      </div>
+      <div class="phase">
+        <div class="phase-box"><strong>Pull Request</strong>dev · sec · dba · ops</div>
+        <span class="phase-arrow">→</span>
+      </div>
+      <div class="phase">
+        <div class="phase-box"><strong>Pre-Deploy</strong>ops · dba</div>
+        <span class="phase-arrow">→</span>
+      </div>
+      <div class="phase">
+        <div class="phase-box"><strong>Post-Deploy</strong>dba · ops · qa</div>
+        <span class="phase-arrow">→</span>
+      </div>
+      <div class="phase">
+        <div class="phase-box"><strong>Operación</strong>dba · ops · sec</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-item arch"><div class="stat-num" id="count-arch">15</div><div class="stat-label">Arquitectura</div></div>
+    <div class="stat-item dba"><div class="stat-num" id="count-dba">20</div><div class="stat-label">Base de Datos</div></div>
+    <div class="stat-item dev"><div class="stat-num" id="count-dev">15</div><div class="stat-label">Desarrollo</div></div>
+    <div class="stat-item ops"><div class="stat-num" id="count-ops">16</div><div class="stat-label">Infraestructura</div></div>
+    <div class="stat-item sec"><div class="stat-num" id="count-sec">16</div><div class="stat-label">Seguridad</div></div>
+    <div class="stat-item qa"><div class="stat-num" id="count-qa">15</div><div class="stat-label">QA</div></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="search" id="searchInput" placeholder="Buscar skill por nombre o descripción..." />
+    </div>
+    <div class="filter-pills">
+      <button class="pill active" data-cat="all">Todos</button>
+      <button class="pill" data-cat="arch"><span class="dot dot-arch"></span>Arquitectura</button>
+      <button class="pill" data-cat="dba"><span class="dot dot-dba"></span>DBA</button>
+      <button class="pill" data-cat="dev"><span class="dot dot-dev"></span>Dev</button>
+      <button class="pill" data-cat="ops"><span class="dot dot-ops"></span>Ops</button>
+      <button class="pill" data-cat="sec"><span class="dot dot-sec"></span>Security</button>
+      <button class="pill" data-cat="qa"><span class="dot dot-qa"></span>QA</button>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid" id="skillGrid"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="card-icon" id="modalIcon" style="width:40px;height:40px;border-radius:10px;font-size:18px;display:flex;align-items:center;justify-content:center;"></div>
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-name" id="modalName"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div>
+      <label>Argumento / Input</label>
+      <textarea id="modalArg" rows="3" placeholder="Escribe o pega el argumento aquí..."></textarea>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px;" id="modalHintText"></div>
+    </div>
+    <div>
+      <label>Comando generado para Claude Code</label>
+      <div class="modal-command" id="modalCommand"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="copyCommand()">Copiar comando</button>
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">¡Comando copiado al portapapeles!</div>
+
+<script>
+const SKILLS = [
+  // ── ARCHITECTURE ──
+  { name:"arch-adr-generator", cat:"arch", icon:"📋", desc:"Genera Architecture Decision Records con análisis de trade-offs y alternativas para documentar decisiones técnicas", hint:"<descripción de la decisión técnica a documentar>" },
+  { name:"arch-api-contract-generator", cat:"arch", icon:"📡", desc:"Genera contratos de API REST/OpenAPI basados en requerimientos funcionales del PBI", hint:"<descripción de la funcionalidad o PBI>" },
+  { name:"arch-code-quality-reviewer", cat:"arch", icon:"🔍", desc:"Revisa código contra principios SOLID, clean code y convenciones del proyecto con observaciones priorizadas", hint:"<ruta al archivo de código o diff>" },
+  { name:"arch-compliance-checker", cat:"arch", icon:"✅", desc:"Detecta violaciones de la arquitectura definida en el código verificando adherencia a capas y convenciones", hint:"<ruta al código o descripción del cambio>" },
+  { name:"arch-component-impact-analyzer", cat:"arch", icon:"🔗", desc:"Detecta dependencias y efectos colaterales de cambios en los componentes existentes del sistema", hint:"<descripción del cambio o PBI>" },
+  { name:"arch-design-pattern-recommender", cat:"arch", icon:"🧩", desc:"Recomienda patrones de diseño adecuados al contexto del requerimiento considerando escalabilidad y mantenibilidad", hint:"<descripción del caso de uso o PBI>" },
+  { name:"arch-docs-generator", cat:"arch", icon:"📐", desc:"Genera documentación de arquitectura C4 con diagramas, vistas de despliegue y catálogo de servicios", hint:"<descripción del sistema o ruta a archivos de configuración/código>" },
+  { name:"arch-fitness-monitor", cat:"arch", icon:"📊", desc:"Analiza métricas de fitness functions y detecta degradación arquitectónica respecto a criterios de salud definidos", hint:"<métricas de producción o resultados de fitness functions>" },
+  { name:"arch-integration-validator", cat:"arch", icon:"🔌", desc:"Detecta problemas de integración entre servicios y componentes validando contratos y manejo de errores", hint:"<código de integración o descripción de los componentes a integrar>" },
+  { name:"arch-nfr-evaluator", cat:"arch", icon:"⚡", desc:"Evalúa requerimientos no funcionales de la solución y detecta riesgos de escalabilidad y rendimiento", hint:"<descripción de la solución o PBI con NFRs>" },
+  { name:"arch-resilience-analyzer", cat:"arch", icon:"🛡️", desc:"Detecta puntos únicos de fallo y sugiere patrones de resiliencia para mejorar disponibilidad del sistema", hint:"<descripción de la arquitectura o diagrama de componentes>" },
+  { name:"arch-scalability-evaluator", cat:"arch", icon:"📈", desc:"Evalúa si la arquitectura soporta el crecimiento esperado detectando cuellos de botella de escalabilidad", hint:"<descripción de la arquitectura o código a evaluar>" },
+  { name:"arch-solution-advisor", cat:"arch", icon:"🏗️", desc:"Propone arquitectura de solución para un PBI analizando patrones, componentes y trade-offs técnicos", hint:"<descripción del PBI o ruta al archivo>" },
+  { name:"arch-tech-debt-analyzer", cat:"arch", icon:"🏚️", desc:"Identifica deuda técnica en el código, prioriza refactorizaciones y genera plan de reducción", hint:"<ruta al código o módulo a analizar>" },
+  { name:"arch-tech-radar-advisor", cat:"arch", icon:"🎯", desc:"Evalúa tecnologías emergentes y su aplicabilidad al proyecto generando recomendaciones para el roadmap tecnológico", hint:"<tecnología a evaluar o área tecnológica a explorar>" },
+  // ── DBA ──
+  { name:"dba-backup-policy-analyzer", cat:"dba", icon:"💾", desc:"Evalúa la política de backup y DR de SQL Server / RDS y detecta brechas de cobertura", hint:"[configuración de backup de RDS, política actual documentada, o RTO/RPO requerido]" },
+  { name:"dba-data-consistency-validator-generator", cat:"dba", icon:"🔄", desc:"Genera y ejecuta validaciones de consistencia de datos después del despliegue", hint:"[migración ejecutada y/o esquema de las tablas afectadas]" },
+  { name:"dba-data-sensitivity-detector", cat:"dba", icon:"🔐", desc:"Detecta datos sensibles o regulados en PBIs o esquemas de base de datos", hint:"[PBI, script DDL, o esquema de tabla]" },
+  { name:"dba-data-validation-checklist-generator", cat:"dba", icon:"📝", desc:"Genera queries de validación de integridad y consistencia de datos para ejecutar tras una migración", hint:"[migración o script de cambio que se va a aplicar]" },
+  { name:"dba-database-impact-analyzer", cat:"dba", icon:"💥", desc:"Analiza un PBI y detecta el impacto potencial en la base de datos SQL Server antes del sprint", hint:"[contenido del PBI o número de PBI]" },
+  { name:"dba-database-review-checklist", cat:"dba", icon:"✔️", desc:"Checklist completo de revisión DBA para un Pull Request con cambios en base de datos", hint:"[ruta a los archivos de migración y/o código con queries del PR]" },
+  { name:"dba-database-troubleshooting-assistant", cat:"dba", icon:"🔧", desc:"Diagnostica problemas de base de datos post-despliegue a partir de logs, errores y métricas", hint:"[logs de error, mensajes de excepción, o métricas de la BD]" },
+  { name:"dba-db-configuration-advisor", cat:"dba", icon:"⚙️", desc:"Analiza la configuración de SQL Server / RDS y recomienda ajustes según la carga de trabajo", hint:"[output de sp_configure, parámetros de RDS, tipo de instancia y métricas]" },
+  { name:"dba-db-incident-root-cause-analyzer", cat:"dba", icon:"🚨", desc:"Analiza incidentes de base de datos y genera el postmortem técnico con causa raíz", hint:"[hilo del incidente, logs, métricas y cambios recientes]" },
+  { name:"dba-explain-plan-interpreter", cat:"dba", icon:"🗺️", desc:"Interpreta planes de ejecución de SQL Server y detecta cuellos de botella con recomendaciones concretas", hint:"[output del execution plan en texto, XML, o resultado de SET STATISTICS]" },
+  { name:"dba-ha-replication-health-monitor", cat:"dba", icon:"🔁", desc:"Analiza el estado de HA y replicación de SQL Server / RDS y detecta problemas de sincronización", hint:"[métricas de RDS, output de DMVs de replicación, o estado del Multi-AZ]" },
+  { name:"dba-index-recommendation-engine", cat:"dba", icon:"📇", desc:"Detecta índices faltantes y redundantes en SQL Server y genera la estrategia de indexación", hint:"[archivo con queries frecuentes y/o definición de tablas con índices actuales]" },
+  { name:"dba-migration-documentation-generator", cat:"dba", icon:"📄", desc:"Genera documentación formal del cambio de base de datos para change management y trazabilidad", hint:"[archivo de migración y/o PBI relacionado]" },
+  { name:"dba-migration-order-analyzer", cat:"dba", icon:"🔢", desc:"Analiza dependencias entre migraciones SQL Server y determina el orden seguro de ejecución", hint:"[directorio o lista de archivos de migración]" },
+  { name:"dba-migration-risk-analyzer", cat:"dba", icon:"⚠️", desc:"Analiza scripts de migración SQL Server / EF Core y detecta riesgos antes del despliegue", hint:"[archivo de migración EF Core o script SQL]" },
+  { name:"dba-query-optimization-assistant", cat:"dba", icon:"🏎️", desc:"Analiza consultas SQL Server y propone optimizaciones de rendimiento", hint:"[consulta SQL o archivo con las queries a revisar]" },
+  { name:"dba-schema-design-reviewer", cat:"dba", icon:"🗄️", desc:"Revisa el diseño del modelo de datos SQL Server y detecta problemas antes de implementarlo", hint:"[archivo de script DDL, diagrama en texto, o ruta al modelo]" },
+  { name:"dba-schema-drift-detector", cat:"dba", icon:"📏", desc:"Detecta diferencias entre el esquema esperado y el esquema real en producción o staging", hint:"[script del esquema esperado y/o output del esquema actual]" },
+  { name:"dba-slow-query-analyzer", cat:"dba", icon:"🐌", desc:"Analiza slow query log o DMVs de SQL Server e identifica queries problemáticas con plan de acción", hint:"[slow query log, output de DMVs, o archivo con queries lentas]" },
+  { name:"dba-upgrade-compatibility-analyzer", cat:"dba", icon:"⬆️", desc:"Evalúa compatibilidad de upgrades y parches de SQL Server/RDS y genera plan de migración", hint:"[versión actual, versión destino, y opcionalmente scripts/código a evaluar]" },
+  // ── DEV ──
+  { name:"dev-bug-analyzer", cat:"dev", icon:"🐛", desc:"Analiza bugs reportados por QA y sugiere causa raíz técnica y corrección para acelerar el bug fixing", hint:"<descripción del bug, stack trace o reporte de QA>" },
+  { name:"dev-code-generator", cat:"dev", icon:"⌨️", desc:"Genera código funcional .NET/Vue.js basado en PBI, diseño técnico y estándares del proyecto", hint:"<descripción de la funcionalidad a implementar o diseño técnico>" },
+  { name:"dev-code-optimizer", cat:"dev", icon:"🚀", desc:"Sugiere optimizaciones de código basadas en métricas de producción para mejorar rendimiento y reducir costos", hint:"<código a optimizar y métricas de producción>" },
+  { name:"dev-code-review", cat:"dev", icon:"👁️", desc:"Revisa código detectando problemas de calidad, seguridad y rendimiento funcionando como revisor automático pre-PR", hint:"<ruta al código, diff del PR o código a revisar>" },
+  { name:"dev-code-validator", cat:"dev", icon:"✅", desc:"Revisa código generado contra estándares del proyecto detectando problemas de calidad, seguridad y rendimiento", hint:"<ruta al código o código a validar>" },
+  { name:"dev-deployment-validator", cat:"dev", icon:"🚢", desc:"Verifica configuración de despliegue y detecta problemas antes de ejecutar el pipeline de deployment", hint:"<configuración de despliegue, pipeline YAML o descripción del ambiente>" },
+  { name:"dev-effort-estimator", cat:"dev", icon:"📊", desc:"Estima complejidad y esfuerzo técnico de PBIs para mejorar la precisión de las estimaciones del equipo", hint:"<contenido del PBI o análisis técnico>" },
+  { name:"dev-integration-fix-advisor", cat:"dev", icon:"🔧", desc:"Analiza conflictos de integración entre componentes y sugiere correcciones para resolver problemas de integración", hint:"<código con conflicto de integración o descripción del problema>" },
+  { name:"dev-pbi-analyzer", cat:"dev", icon:"📋", desc:"Analiza PBIs detectando dependencias técnicas, complejidad de implementación e impacto en código existente", hint:"<contenido del PBI o número de PBI>" },
+  { name:"dev-regression-analyzer", cat:"dev", icon:"🔍", desc:"Analiza el impacto de correcciones en funcionalidades existentes identificando áreas con riesgo de regresión", hint:"<descripción de la corrección o código modificado>" },
+  { name:"dev-sonar-resolver", cat:"dev", icon:"🔊", desc:"Analiza reportes SonarCloud, prioriza issues críticos y altos y sugiere correcciones de código", hint:"<reporte de SonarCloud o lista de issues>" },
+  { name:"dev-stack-trace-analyzer", cat:"dev", icon:"📜", desc:"Interpreta stack traces y logs de producción para identificar causa raíz de errores en .NET", hint:"<stack trace, logs de error o mensaje de excepción>" },
+  { name:"dev-tech-docs-generator", cat:"dev", icon:"📖", desc:"Genera documentación técnica de código y cambios del sprint incluyendo APIs, README y changelog", hint:"<código, diff o descripción de los cambios realizados>" },
+  { name:"dev-technical-design", cat:"dev", icon:"📐", desc:"Propone diseño técnico detallado con estructura de clases, métodos y patrones para implementar un PBI", hint:"<contenido del PBI o descripción de la funcionalidad>" },
+  { name:"dev-unit-test-generator", cat:"dev", icon:"🧪", desc:"Genera tests unitarios y de integración con cobertura completa usando xUnit y Moq para código .NET", hint:"<ruta al código a probar o código de la clase/método>" },
+  // ── OPS ──
+  { name:"ops-architecture-advisor", cat:"ops", icon:"☁️", desc:"Recomienda arquitectura AWS adecuada para un caso de uso específico", hint:"<caso de uso o requisito funcional>" },
+  { name:"ops-cloud-cost-optimizer", cat:"ops", icon:"💰", desc:"Analiza consumo de recursos AWS detectando ineficiencias y generando recomendaciones de optimización de costos", hint:"<reporte de costos AWS o descripción de recursos actuales>" },
+  { name:"ops-container-optimizer", cat:"ops", icon:"🐳", desc:"Analiza Dockerfiles y manifiestos Kubernetes y propone optimizaciones de tamaño, seguridad y rendimiento", hint:"<ruta al Dockerfile o manifiesto K8s>" },
+  { name:"ops-deployment-checklist", cat:"ops", icon:"🚀", desc:"Genera checklist de validación operativa para promoción de despliegue entre ambientes", hint:"<nombre del servicio> <ambiente destino: UAT|PROD>" },
+  { name:"ops-iac-generator", cat:"ops", icon:"🏗️", desc:"Genera templates CloudFormation para recursos AWS con parámetros por ambiente y outputs entre stacks", hint:"<recurso AWS a crear> [ambiente QA|UAT|PROD]" },
+  { name:"ops-incident-rca", cat:"ops", icon:"🚨", desc:"Analiza incidentes de producción cruzando logs, métricas y eventos para generar causa raíz y post-mortem", hint:"<descripción del incidente> [logs y métricas del período]" },
+  { name:"ops-infra-docs-generator", cat:"ops", icon:"📄", desc:"Genera documentación técnica de arquitectura e infraestructura a partir de templates CloudFormation y configuraciones", hint:"<ruta a templates CloudFormation o descripción de la arquitectura>" },
+  { name:"ops-infra-impact-analyzer", cat:"ops", icon:"🔍", desc:"Analiza un PBI e identifica dependencias de infraestructura en AWS y Azure DevOps", hint:"<PBI title> | <PBI description>" },
+  { name:"ops-infra-security-analyzer", cat:"ops", icon:"🔒", desc:"Analiza templates CloudFormation y configuraciones AWS detectando vulnerabilidades de seguridad antes del despliegue", hint:"<ruta al template CloudFormation o configuración de servicio>" },
+  { name:"ops-log-analyzer", cat:"ops", icon:"📋", desc:"Analiza logs de CloudWatch, EKS o Lambda e interpreta errores con causa raíz y acciones sugeridas", hint:"<logs a analizar> [contexto del incidente]" },
+  { name:"ops-metrics-analyzer", cat:"ops", icon:"📈", desc:"Analiza métricas de CloudWatch y Zabbix detectando anomalías, tendencias y degradaciones de servicio", hint:"<métricas a analizar> [período de tiempo]" },
+  { name:"ops-observability-advisor", cat:"ops", icon:"👁️", desc:"Valida y genera configuración de monitoreo, logs y alertas para un servicio antes del despliegue", hint:"<nombre del servicio> <tipo: api | worker | lambda | eks-service>" },
+  { name:"ops-pipeline-generator", cat:"ops", icon:"⚙️", desc:"Genera pipelines Azure DevOps YAML para build, test y deploy según el tipo de aplicación", hint:"<tipo: dotnet-api | vuejs-frontend | lambda | eks-service> <ambiente: QA|UAT|PROD>" },
+  { name:"ops-pipeline-review", cat:"ops", icon:"🔎", desc:"Revisa pipelines Azure DevOps en PR detectando errores, malas prácticas y riesgos de seguridad", hint:"<ruta al archivo YAML del pipeline>" },
+  { name:"ops-serverless-template-generator", cat:"ops", icon:"λ", desc:"Genera templates CloudFormation para funciones Lambda con recursos asociados según el caso de uso", hint:"<descripción de la función Lambda y sus triggers>" },
+  { name:"ops-service-config-reviewer", cat:"ops", icon:"🔧", desc:"Revisa configuraciones de servicios AWS y detecta problemas de seguridad, configuración o naming", hint:"<ruta al template CloudFormation o archivo de configuración>" },
+  // ── SECURITY ──
+  { name:"sec-authentication-analyzer", cat:"sec", icon:"🔑", desc:"Analiza implementación de autenticación JWT/OAuth/OIDC en .NET y Vue.js detectando vulnerabilidades y malas configuraciones", hint:"<ruta a código de autenticación o configuración de auth>" },
+  { name:"sec-authorization-analyzer", cat:"sec", icon:"🛂", desc:"Detecta fallos de autorización, IDOR y escalamiento de privilegios en endpoints .NET y configuración de roles", hint:"<ruta a controllers, policies o configuración de autorización>" },
+  { name:"sec-dependency-vuln-analyzer", cat:"sec", icon:"📦", desc:"Analiza dependencias NuGet y npm detectando CVEs, versiones desactualizadas y riesgos de supply chain", hint:"<ruta a .csproj, packages.lock.json o package.json>" },
+  { name:"sec-pentest-planning-assistant", cat:"sec", icon:"🎯", desc:"Asiste en planificación de pentesting autorizado: alcance, superficie de ataque, vectores a probar y estructura de reporte", hint:"<tipo de aplicación a testear> <alcance: web-api | mobile | infraestructura | todo>" },
+  { name:"sec-secrets-exposure-detector", cat:"sec", icon:"🕵️", desc:"Detecta credenciales, API keys, tokens y secretos expuestos en código, configs y archivos de configuración", hint:"<ruta al archivo o directorio a escanear>" },
+  { name:"sec-secure-coding-review-pr", cat:"sec", icon:"🔏", desc:"Revisión formal de seguridad de un Pull Request completo evaluando el diff de cambios con contexto de la funcionalidad", hint:"<diff del PR o descripción de cambios>" },
+  { name:"sec-secure-coding-reviewer", cat:"sec", icon:"🛡️", desc:"Revisa código .NET/Vue.js buscando vulnerabilidades OWASP, inyecciones, manejo inseguro de datos y exposición de información", hint:"<ruta al archivo o fragmento de código a revisar>" },
+  { name:"sec-security-awareness-trainer", cat:"sec", icon:"🎓", desc:"Genera material de capacitación y concientización en seguridad personalizado por rol y stack tecnológico", hint:"<rol destinatario: developers | devops | qa | todos> <tema: owasp | secretos | phishing | cloud>" },
+  { name:"sec-security-compliance-checker", cat:"sec", icon:"📋", desc:"Evalúa cumplimiento de controles de seguridad establecidos y genera evidencias documentadas para auditoría", hint:"<nombre del control o estándar: OWASP | ISO27001 | PCI-DSS | interno>" },
+  { name:"sec-security-config-analyzer", cat:"sec", icon:"⚙️", desc:"Analiza configuración de seguridad de apps .NET y servicios AWS antes del despliegue detectando hardening insuficiente", hint:"<ruta a appsettings.json, template CloudFormation o configuración de servicio>" },
+  { name:"sec-security-docs-generator", cat:"sec", icon:"📄", desc:"Genera documentación de seguridad, reportes de evidencias y registros de auditoría para compliance y trazabilidad", hint:"<tipo de documento: evidencia-auditoria | politica-seguridad | informe-pentest | reporte-cumplimiento>" },
+  { name:"sec-security-impact-analyzer", cat:"sec", icon:"💥", desc:"Analiza un PBI e identifica riesgos de seguridad, clasificación de datos y controles requeridos antes del sprint", hint:"<PBI title> | <PBI description>" },
+  { name:"sec-security-incident-rca", cat:"sec", icon:"🚨", desc:"Analiza incidentes de seguridad generando análisis forense, causa raíz y plan de remediación y contención", hint:"<descripción del incidente> [logs y evidencia disponible]" },
+  { name:"sec-security-log-analyzer", cat:"sec", icon:"🔍", desc:"Analiza logs de seguridad de Wazuh, CloudTrail y aplicaciones detectando eventos sospechosos e IoC", hint:"<logs a analizar> [período de tiempo]" },
+  { name:"sec-threat-modeling-assistant", cat:"sec", icon:"🗡️", desc:"Genera modelo de amenazas STRIDE para una funcionalidad o arquitectura, identificando vectores de ataque y controles", hint:"<descripción de la funcionalidad o arquitectura a modelar>" },
+  { name:"sec-vuln-report-interpreter", cat:"sec", icon:"📊", desc:"Interpreta y prioriza reportes de SonarCloud y Snyk determinando qué vulnerabilidades bloquean el despliegue", hint:"<reporte de SonarCloud | reporte de Snyk>" },
+  // ── QA ──
+  { name:"qa-acceptance-criteria-analyzer", cat:"qa", icon:"📋", desc:"Detecta ambigüedades, gaps y escenarios faltantes en criterios de aceptación de PBIs", hint:"<PBI con criterios de aceptación>" },
+  { name:"qa-approval-checklist", cat:"qa", icon:"✅", desc:"Genera checklist formal de aprobación de QA para promover un release al siguiente ambiente", hint:"<descripción del release o PBIs a promover>" },
+  { name:"qa-bug-report-assistant", cat:"qa", icon:"🐛", desc:"Estructura reportes de bugs con pasos de reproducción, evidencias y clasificación estandarizada", hint:"<descripción informal del bug encontrado>" },
+  { name:"qa-coverage-analyzer", cat:"qa", icon:"📊", desc:"Evalúa cobertura de pruebas de un PBI e identifica gaps de escenarios no cubiertos", hint:"<PBI y lista de casos de prueba ejecutados>" },
+  { name:"qa-escaped-defect-analyzer", cat:"qa", icon:"🚪", desc:"Analiza defectos escapados a producción y sugiere mejoras al proceso de QA para prevención futura", hint:"<descripción de los defectos encontrados en producción>" },
+  { name:"qa-quality-metrics-reporter", cat:"qa", icon:"📈", desc:"Genera reportes formales de métricas de calidad con bugs, cobertura y tendencias por release", hint:"<métricas del sprint/release: bugs encontrados, casos ejecutados, cobertura>" },
+  { name:"qa-quality-trend-analyzer", cat:"qa", icon:"📉", desc:"Analiza tendencias de calidad entre iteraciones identificando mejoras y deterioros con acciones de mejora continua", hint:"<métricas de calidad de múltiples sprints>" },
+  { name:"qa-regression-advisor", cat:"qa", icon:"🔄", desc:"Analiza cambios del PBI y sugiere áreas del sistema con mayor riesgo de regresión para optimizar el testing", hint:"<descripción del PBI o cambios técnicos realizados>" },
+  { name:"qa-retesting-checklist", cat:"qa", icon:"🔁", desc:"Genera checklist específico de retesting por bug corregido incluyendo escenarios relacionados", hint:"<descripción del bug corregido o reporte de bug>" },
+  { name:"qa-smoke-test-checklist", cat:"qa", icon:"💨", desc:"Genera checklist de smoke testing post-despliegue para validar funcionalidades críticas en producción", hint:"<funcionalidades desplegadas o descripción del release>" },
+  { name:"qa-status-reporter", cat:"qa", icon:"📣", desc:"Genera resúmenes de estado de QA con métricas, bugs pendientes y bloqueos para dailies y reportes", hint:"<estado actual de las pruebas, bugs registrados o métricas del sprint>" },
+  { name:"qa-test-case-generator", cat:"qa", icon:"🧪", desc:"Genera casos de prueba funcionales basados en PBI y criterios de aceptación para acelerar el diseño de pruebas", hint:"<PBI o criterios de aceptación>" },
+  { name:"qa-test-data-generator", cat:"qa", icon:"🗃️", desc:"Genera datasets de prueba relevantes con edge cases y datos para escenarios de error", hint:"<descripción de los escenarios de prueba o PBI>" },
+  { name:"qa-test-result-validator", cat:"qa", icon:"🎯", desc:"Compara resultados obtenidos con resultados esperados y detecta desviaciones en la ejecución de pruebas", hint:"<resultado obtenido y resultado esperado de la prueba>" },
+  { name:"qa-uat-guide-generator", cat:"qa", icon:"👤", desc:"Genera guías de pruebas UAT para cliente/PO con escenarios y resultados esperados", hint:"<PBI o funcionalidades a validar en UAT>" },
+];
+
+// ── State ──
+let activeFilter = 'all';
+let searchQuery = '';
+let currentSkill = null;
+
+// ── Render ──
+function render() {
+  const q = searchQuery.toLowerCase();
+  const filtered = SKILLS.filter(s => {
+    const matchCat = activeFilter === 'all' || s.cat === activeFilter;
+    const matchQ = !q || s.name.includes(q) || s.desc.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById('visibleCount').textContent = filtered.length;
+
+  const grid = document.getElementById('skillGrid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><br/>No se encontraron skills</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(s => `
+    <div class="card" data-cat="${s.cat}" onclick="openModal('${s.name}')">
+      <div class="card-header">
+        <div class="card-icon">${s.icon}</div>
+        <div>
+          <div class="card-name">/${s.name}</div>
+        </div>
+      </div>
+      <div class="card-desc">${s.desc}</div>
+      <div class="card-hint">
+        <strong>Argumento</strong>${s.hint}
+      </div>
+      <button class="copy-btn" onclick="event.stopPropagation(); quickCopy('/${s.name}', this)">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        Copiar comando
+      </button>
+    </div>
+  `).join('');
+
+  // Update category counts
+  ['arch','dba','dev','ops','sec','qa'].forEach(cat => {
+    const el = document.getElementById('count-' + cat);
+    if (el) el.textContent = SKILLS.filter(s => s.cat === cat).length;
+  });
+}
+
+// ── Filters ──
+document.querySelectorAll('.pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+// ── Modal ──
+function openModal(name) {
+  currentSkill = SKILLS.find(s => s.name === name);
+  if (!currentSkill) return;
+  document.getElementById('modalIcon').textContent = currentSkill.icon;
+  document.getElementById('modalIcon').style.background = `rgba(var(--${currentSkill.cat}-rgb, 108,99,255), .2)`;
+  document.getElementById('modalTitle').textContent = currentSkill.desc.substring(0, 60) + '...';
+  document.getElementById('modalName').textContent = '/' + currentSkill.name;
+  document.getElementById('modalArg').value = '';
+  document.getElementById('modalHintText').textContent = 'Hint: ' + currentSkill.hint;
+  updateCommand();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalArg').focus();
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  currentSkill = null;
+}
+
+function updateCommand() {
+  if (!currentSkill) return;
+  const arg = document.getElementById('modalArg').value.trim();
+  const cmd = arg ? `/${currentSkill.name} ${arg}` : `/${currentSkill.name}`;
+  document.getElementById('modalCommand').innerHTML =
+    `<span style="color:var(--accent)">/${currentSkill.name}</span>${arg ? ' ' + arg : ' <span style="opacity:.4">[argumento]</span>'}`;
+}
+
+document.getElementById('modalArg').addEventListener('input', updateCommand);
+
+function copyCommand() {
+  if (!currentSkill) return;
+  const arg = document.getElementById('modalArg').value.trim();
+  const cmd = arg ? `/${currentSkill.name} ${arg}` : `/${currentSkill.name}`;
+  navigator.clipboard.writeText(cmd).then(() => showToast());
+  closeModal();
+}
+
+function quickCopy(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> ¡Copiado!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar comando`;
+    }, 2000);
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// Keyboard: ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
