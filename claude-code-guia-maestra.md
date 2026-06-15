@@ -17,6 +17,8 @@ audience:
   - Analistas
 ---
 
+> **Nota de vigencia:** esta guía se conserva como referencia específica de Claude Code. Para el uso homologado actual con Claude Code y Codex, usar `guia-maestra-agentes-ia.md` y `guia-empresarial-agentes-ia.md`.
+
 <!--
 =============================================================
   MAPA DE CONTENIDO — GUÍA DE USO SEGÚN FORMATO DE SALIDA

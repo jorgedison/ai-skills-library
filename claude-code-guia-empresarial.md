@@ -8,6 +8,8 @@ equipos: ["Desarrollo", "Infraestructura / BD / DevOps", "Seguridad", "Calidad (
 formats: ["Guía completa", "Póster one-page", "Layout visual", "Prompts listos", "Checklist de adopción"]
 ---
 
+> **Nota de vigencia:** esta guía se conserva como referencia específica de Claude Code. Para el uso homologado actual con Claude Code y Codex, usar `guia-maestra-agentes-ia.md` y `guia-empresarial-agentes-ia.md`.
+
 <!--
 =============================================================
   MAPA DE CONTENIDO POR EQUIPO Y FORMATO

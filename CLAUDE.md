@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repository Is
 
-This is a **Claude Code skills library** — a collection of 125 reusable AI-powered slash commands (skills) for enterprise engineering teams. It also contains reference documentation (guides in Spanish) for Claude Code adoption across all engineering roles.
+This is a **dual-runtime AI skills library** — a collection of 126 reusable AI-powered skills for enterprise engineering teams. The canonical skills are authored for Claude Code in `.claude/skills/`, and Codex-compatible wrappers are generated in `.agents/skills/`.
 
 The primary tech stack this library targets: `.NET` · `Vue.js` · `Azure DevOps` · `AWS (CloudFormation, EKS, Lambda, RDS, DynamoDB, EC2)` · `SQL Server` · `SonarCloud` · `Snyk` · `Wazuh` · `Zabbix`
 
@@ -12,7 +12,14 @@ The primary tech stack this library targets: `.NET` · `Vue.js` · `Azure DevOps
 
 ## Skills Architecture
 
-Skills live in `.claude/skills/` and are invoked via `/skill-name` in Claude Code. Each skill is a directory containing a single `SKILL.md` file.
+Canonical skills live in `.claude/skills/` and are invoked via `/skill-name` in Claude Code. Each skill is a directory containing a single `SKILL.md` file.
+
+Codex wrappers live in `.agents/skills/`. Do not edit them manually; regenerate them from the canonical Claude skills with:
+
+```bash
+python3 scripts/generate_codex_wrappers.py
+python3 scripts/generate_codex_wrappers.py --check
+```
 
 ### SKILL.md Structure
 
@@ -37,7 +44,7 @@ allowed-tools:
 
 ### Skill Categories
 
-All 113 skills use a flat layout at `.claude/skills/<skill-name>/SKILL.md`. This is the canonical path used by the orchestrator. Some older skills also have a nested copy at `.claude/skills/<skill-name>/<inner-name>/SKILL.md`.
+All 126 canonical skills use a flat layout at `.claude/skills/<skill-name>/SKILL.md`. This is the source of truth for Claude Code, Codex wrappers, and any orchestrator.
 
 | Prefix | Role | Count | Scope |
 |--------|------|-------|-------|
@@ -49,6 +56,7 @@ All 113 skills use a flat layout at `.claude/skills/<skill-name>/SKILL.md`. This
 | `ops-` | DevOps | 16 | AWS, CloudFormation, EKS, Azure DevOps pipelines |
 | `qa-` | QA | 15 | Test cases, coverage, UAT guides, quality metrics |
 | `sec-` | Seguridad | 16 | OWASP, SonarCloud, Snyk, Wazuh, NIST |
+| `doc-` | Documentación | 1 | Quick executive document analysis |
 
 ### Skills by SDLC Phase
 
@@ -67,16 +75,13 @@ All root-level `.md` files are guides in Spanish for internal enterprise adoptio
 
 | File | Purpose |
 |------|---------|
-| `claude-code-guia-maestra.md` | Master guide: concepts, workflow, commands, skills, MCP, prompting. |
-| `claude-code-guia-empresarial.md` | Enterprise guide per team role with ready-to-use prompts. |
-| `arquitecto-ai-capacidades.md` | Architect AI capabilities catalog across 6 SDLC phases. |
-| `dev-ai-capacidades.md` | Developer AI capabilities catalog across 6 SDLC phases. |
-| `dba-ai-capacidades.md` | DBA AI capabilities catalog across 6 SDLC phases. |
-| `devops-ai-capacidades.md` | DevOps AI capabilities catalog across 6 SDLC phases. |
-| `qa-ai-capacidades.md` | QA AI capabilities catalog across 6 SDLC phases. |
-| `security-ai-capacidades.md` | Security analyst AI capabilities catalog across 6 SDLC phases. |
-| `skills-catalog.html` | Visual HTML catalog of all skills (open in browser). |
-| `ORCHESTRATOR_README.md` | Full orchestrator usage guide. |
+| `guia-maestra-agentes-ia.md` | Runtime-neutral master guide for Claude Code and Codex. |
+| `guia-empresarial-agentes-ia.md` | Runtime-neutral enterprise adoption guide by role, SDLC phase, and governance. |
+| `SKILL-SPEC-SCHEMA.md` | SDD contract schema for skill frontmatter, input, output, and acceptance criteria. |
+| `skills-catalog.html` | Visual HTML catalog of skills (open in browser). |
+| `AGENTS.md` | Codex project instructions for maintaining the dual Claude/Codex layout. |
+| `claude-code-guia-maestra.md` | Historical Claude Code-specific reference guide. |
+| `claude-code-guia-empresarial.md` | Historical Claude Code-specific enterprise guide. |
 
 ---
 
@@ -86,6 +91,7 @@ All root-level `.md` files are guides in Spanish for internal enterprise adoptio
 2. The `name` field must match the directory name and the slash command users will type.
 3. The prompt body should define: output format (headers, tables), methodology (OWASP, STRIDE, DREAD, etc.), and what to do with `$ARGUMENTS`.
 4. New skills must include the SDD contract fields (`version`, `skill-type`, `input`, `output`, `acceptance-criteria`). See `SKILL-SPEC-SCHEMA.md` for the full schema and examples.
+5. Regenerate Codex wrappers with `python3 scripts/generate_codex_wrappers.py`.
 
 ### Skill Input Patterns
 

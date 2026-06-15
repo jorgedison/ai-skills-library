@@ -1,6 +1,11 @@
 # AI Skills Library
 
-Colección de **125 comandos slash reutilizables** (skills) impulsados por IA para equipos de ingeniería empresarial. Diseñado para equipos que trabajan con `.NET` · `Vue.js` · `Azure DevOps` · `AWS` · `SQL Server`.
+Colección de **126 skills reutilizables** impulsadas por IA para equipos de ingeniería empresarial. Diseñado para equipos que trabajan con `.NET` · `Vue.js` · `Azure DevOps` · `AWS` · `SQL Server`.
+
+La librería puede usarse tanto con **Claude Code** como con **Codex**:
+
+- **Claude Code:** usa las skills canónicas en `.claude/skills/`.
+- **Codex:** usa wrappers generados en `.agents/skills/`, compatibles con el mecanismo de Agent Skills de Codex.
 
 ---
 
@@ -8,10 +13,12 @@ Colección de **125 comandos slash reutilizables** (skills) impulsados por IA pa
 
 | Componente | Descripción |
 |------------|-------------|
-| **Librería de skills** (`.claude/skills/`) | 125 slash commands que cubren el ciclo de vida completo del software para 8 roles de ingeniería |
-| **Guías por rol** (`*-ai-capacidades.md`) | Catálogos de capacidades por rol con prompts listos para usar |
-| **Guías maestras** (`claude-code-guia-*.md`) | Guías de onboarding y adopción empresarial de Claude Code |
-| **Catálogo visual** (`skills-catalog.html`) | Catálogo HTML de todas las skills — abrir en cualquier navegador |
+| **Skills canónicas Claude** (`.claude/skills/`) | 126 skills completas con prompt, contrato SDD y criterios de aceptación |
+| **Skills Codex** (`.agents/skills/`) | 126 wrappers generados para invocación desde Codex |
+| **Generador Codex** (`scripts/generate_codex_wrappers.py`) | Sincroniza `.agents/skills/` desde `.claude/skills/` |
+| **Guías Agentes IA** (`guia-*-agentes-ia.md`) | Guías homologadas para Claude Code y Codex |
+| **Guías Claude Code** (`claude-code-guia-*.md`) | Referencia específica histórica de Claude Code |
+| **Catálogo visual** (`skills-catalog.html`) | Catálogo HTML de skills — abrir en cualquier navegador |
 
 ---
 
@@ -27,6 +34,7 @@ Colección de **125 comandos slash reutilizables** (skills) impulsados por IA pa
 | `ops-` | DevOps | 16 | AWS, CloudFormation, EKS, pipelines Azure DevOps |
 | `qa-` | QA | 15 | Casos de prueba, cobertura, guías UAT, métricas de calidad |
 | `sec-` | Seguridad | 16 | OWASP, modelado de amenazas, STRIDE, SonarCloud, Snyk |
+| `doc-` | Documentación | 1 | Resumen ejecutivo rápido de documentos |
 
 ---
 
@@ -57,6 +65,20 @@ Invoca cualquier skill directamente desde el CLI de Claude Code:
 /net-firewall-rule-analyzer @"politica-firewall.txt"
 ```
 
+## Uso de skills en Codex
+
+Codex descubre las skills desde `.agents/skills/`. Puedes invocarlas desde `/skills` o mencionarlas con `$`:
+
+```text
+$ba-process-documenter documenta requerimientos.md
+$sec-threat-modeling-assistant usa especificacion.md
+$dev-code-review revisa src/MiServicio.cs
+$qa-test-case-generator genera casos para historia-usuario.md
+$net-connectivity-validator valida diagrama-red.md
+```
+
+Los wrappers Codex delegan en la definición canónica de `.claude/skills/<skill>/SKILL.md`, por lo que Claude y Codex usan el mismo contrato funcional.
+
 Cada skill acepta tres tipos de entrada:
 - **Referencia a archivo** — `@"ruta/al/archivo.ext"`
 - **Texto inline** — descripción de PBI, mensaje de error, consulta SQL pegada directamente
@@ -85,8 +107,43 @@ Cada skill acepta tres tipos de entrada:
 
 ## Crear o modificar skills
 
-1. Crear `.claude/skills/<nombre-skill>/SKILL.md` (estructura plana).
+1. Crear o modificar `.claude/skills/<nombre-skill>/SKILL.md` (fuente canónica).
 2. El campo `name` debe coincidir con el nombre del directorio.
+3. Regenerar la capa Codex:
+
+```bash
+python3 scripts/generate_codex_wrappers.py
+```
+
+4. Validar que los wrappers estén sincronizados:
+
+```bash
+python3 scripts/generate_codex_wrappers.py --check
+```
+
+## Validar que funciona en ambos runtimes
+
+Ejecuta la validación dual:
+
+```bash
+python3 scripts/validate_dual_runtime.py
+```
+
+Debe reportar:
+
+```text
+Dual runtime validation
+- Canonical Claude skills: 126
+- Codex wrappers: 126
+- Status: OK
+```
+
+Esta validación confirma que:
+
+- cada skill canónica existe en `.claude/skills/`,
+- cada wrapper Codex existe en `.agents/skills/`,
+- cada wrapper apunta a su skill canónica,
+- los wrappers están sincronizados con el generador.
 
 ### Plantilla SKILL.md
 
@@ -123,12 +180,11 @@ allowed-tools:
 
 | Archivo | Propósito |
 |---------|-----------|
-| `claude-code-guia-maestra.md` | Guía maestra: conceptos, flujo de trabajo, comandos, skills, MCP, prompting |
-| `claude-code-guia-empresarial.md` | Guía empresarial por rol con prompts listos para usar |
-| `arquitecto-ai-capacidades.md` | Catálogo de capacidades del Arquitecto en 6 fases del SDLC |
-| `dev-ai-capacidades.md` | Catálogo de capacidades del Desarrollador en 6 fases del SDLC |
-| `dba-ai-capacidades.md` | Catálogo de capacidades del DBA en 6 fases del SDLC |
-| `devops-ai-capacidades.md` | Catálogo de capacidades del DevOps en 6 fases del SDLC |
-| `qa-ai-capacidades.md` | Catálogo de capacidades del QA en 6 fases del SDLC |
-| `security-ai-capacidades.md` | Catálogo de capacidades del Analista de Seguridad en 6 fases del SDLC |
-| `skills-catalog.html` | Catálogo visual HTML de todas las skills (abrir en navegador) |
+| `guia-maestra-agentes-ia.md` | Guía maestra homologada para Claude Code y Codex |
+| `guia-empresarial-agentes-ia.md` | Guía empresarial homologada por rol, SDLC y gobierno |
+| `SKILL-SPEC-SCHEMA.md` | Contrato SDD para frontmatter, input, output y criterios de aceptación |
+| `skills-catalog.html` | Catálogo visual HTML de skills (abrir en navegador) |
+| `AGENTS.md` | Instrucciones persistentes para Codex al trabajar en este repositorio |
+| `CLAUDE.md` | Instrucciones persistentes para Claude Code al trabajar en este repositorio |
+| `claude-code-guia-maestra.md` | Referencia específica histórica de Claude Code |
+| `claude-code-guia-empresarial.md` | Referencia empresarial histórica de Claude Code |
