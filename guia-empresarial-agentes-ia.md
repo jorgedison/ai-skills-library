@@ -61,7 +61,7 @@ Regla empresarial: **ningún equipo debe mantener una copia separada de la misma
 | DevOps | `ops-*` | IaC, pipelines, observabilidad, incidentes, costos |
 | QA | `qa-*` | Casos de prueba, cobertura, regresión, reportes |
 | Seguridad | `sec-*` | Threat modeling, OWASP, secretos, compliance |
-| Documentación | `doc-*` | Resúmenes ejecutivos y análisis rápido |
+| Documentación | `doc-*` | Resúmenes ejecutivos, manuales de usuario, especificación funcional y RNF |
 
 ---
 

@@ -1,6 +1,6 @@
 # AI Skills Library
 
-Colección de **126 skills reutilizables** impulsadas por IA para equipos de ingeniería empresarial. Diseñado para equipos que trabajan con `.NET` · `Vue.js` · `Azure DevOps` · `AWS` · `SQL Server`.
+Colección de **129 skills reutilizables** impulsadas por IA para equipos de ingeniería empresarial. Diseñado para equipos que trabajan con `.NET` · `Vue.js` · `Azure DevOps` · `AWS` · `SQL Server`.
 
 La librería puede usarse tanto con **Claude Code** como con **Codex**:
 
@@ -13,8 +13,8 @@ La librería puede usarse tanto con **Claude Code** como con **Codex**:
 
 | Componente | Descripción |
 |------------|-------------|
-| **Skills canónicas Claude** (`.claude/skills/`) | 126 skills completas con prompt, contrato SDD y criterios de aceptación |
-| **Skills Codex** (`.agents/skills/`) | 126 wrappers generados para invocación desde Codex |
+| **Skills canónicas Claude** (`.claude/skills/`) | 129 skills completas con prompt, contrato SDD y criterios de aceptación |
+| **Skills Codex** (`.agents/skills/`) | 129 wrappers generados para invocación desde Codex |
 | **Generador Codex** (`scripts/generate_codex_wrappers.py`) | Sincroniza `.agents/skills/` desde `.claude/skills/` |
 | **Guías Agentes IA** (`guia-*-agentes-ia.md`) | Guías homologadas para Claude Code y Codex |
 | **Guías Claude Code** (`claude-code-guia-*.md`) | Referencia específica histórica de Claude Code |
@@ -34,7 +34,7 @@ La librería puede usarse tanto con **Claude Code** como con **Codex**:
 | `ops-` | DevOps | 16 | AWS, CloudFormation, EKS, pipelines Azure DevOps |
 | `qa-` | QA | 15 | Casos de prueba, cobertura, guías UAT, métricas de calidad |
 | `sec-` | Seguridad | 16 | OWASP, modelado de amenazas, STRIDE, SonarCloud, Snyk |
-| `doc-` | Documentación | 1 | Resumen ejecutivo rápido de documentos |
+| `doc-` | Documentación | 4 | Resumen ejecutivo de documentos, manuales de usuario, especificación funcional y de requisitos no funcionales |
 
 ---
 
@@ -133,8 +133,8 @@ Debe reportar:
 
 ```text
 Dual runtime validation
-- Canonical Claude skills: 126
-- Codex wrappers: 126
+- Canonical Claude skills: 129
+- Codex wrappers: 129
 - Status: OK
 ```
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repository Is
 
-This is a **dual-runtime AI skills library** — a collection of 126 reusable AI-powered skills for enterprise engineering teams. The canonical skills are authored for Claude Code in `.claude/skills/`, and Codex-compatible wrappers are generated in `.agents/skills/`.
+This is a **dual-runtime AI skills library** — a collection of 129 reusable AI-powered skills for enterprise engineering teams. The canonical skills are authored for Claude Code in `.claude/skills/`, and Codex-compatible wrappers are generated in `.agents/skills/`.
 
 The primary tech stack this library targets: `.NET` · `Vue.js` · `Azure DevOps` · `AWS (CloudFormation, EKS, Lambda, RDS, DynamoDB, EC2)` · `SQL Server` · `SonarCloud` · `Snyk` · `Wazuh` · `Zabbix`
 
@@ -44,7 +44,7 @@ allowed-tools:
 
 ### Skill Categories
 
-All 126 canonical skills use a flat layout at `.claude/skills/<skill-name>/SKILL.md`. This is the source of truth for Claude Code, Codex wrappers, and any orchestrator.
+All 129 canonical skills use a flat layout at `.claude/skills/<skill-name>/SKILL.md`. This is the source of truth for Claude Code, Codex wrappers, and any orchestrator.
 
 | Prefix | Role | Count | Scope |
 |--------|------|-------|-------|
@@ -56,7 +56,7 @@ All 126 canonical skills use a flat layout at `.claude/skills/<skill-name>/SKILL
 | `ops-` | DevOps | 16 | AWS, CloudFormation, EKS, Azure DevOps pipelines |
 | `qa-` | QA | 15 | Test cases, coverage, UAT guides, quality metrics |
 | `sec-` | Seguridad | 16 | OWASP, SonarCloud, Snyk, Wazuh, NIST |
-| `doc-` | Documentación | 1 | Quick executive document analysis |
+| `doc-` | Documentación | 4 | Executive document analysis, user manuals, functional specs, NFR specs |
 
 ### Skills by SDLC Phase
 
